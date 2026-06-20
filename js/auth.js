@@ -46,11 +46,11 @@ window.Auth = (function () {
       return res;
     });
   }
-  function register(name, email, password) {
+  function register(name, email, password, inviteCode) {
     return json('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name, email: email, password: password })
+      body: JSON.stringify({ name: name, email: email, password: password, inviteCode: inviteCode || '' })
     }).then(function (res) {
       if (res.ok) save(res.token, res.user);
       return res;

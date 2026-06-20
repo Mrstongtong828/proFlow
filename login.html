@@ -70,6 +70,8 @@
         <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="username"></div>
       <div class="auth-field"><label>密码</label>
         <input type="password" id="regPassword" placeholder="至少 6 位" autocomplete="new-password"></div>
+      <div class="auth-field" id="regInviteField" style="display:none"><label>邀请码</label>
+        <input type="text" id="regInvite" placeholder="向管理员索取" autocomplete="off"></div>
       <button type="submit" class="btn btn--primary">创建账号</button>
     </form>
 
@@ -91,6 +93,12 @@
       var loginForm = document.getElementById('loginForm');
       var regForm = document.getElementById('registerForm');
       var msg = document.getElementById('authMsg');
+
+      // 云端部署时显示「邀请码」字段（本地开发不需要）
+      if (!window.PROFLOW_IS_LOCAL) {
+        var inviteField = document.getElementById('regInviteField');
+        if (inviteField) inviteField.style.display = '';
+      }
 
       function show(kind, text) { msg.className = 'auth-msg ' + kind; msg.textContent = text; }
       function clearMsg() { msg.className = 'auth-msg'; msg.textContent = ''; }
@@ -123,9 +131,10 @@
         var name = document.getElementById('regName').value.trim();
         var email = document.getElementById('regEmail').value.trim();
         var password = document.getElementById('regPassword').value;
+        var invite = document.getElementById('regInvite').value.trim();
         if (!name || !email || !password) { show('err', '请完整填写'); return; }
         if (password.length < 6) { show('err', '密码至少 6 位'); return; }
-        Auth.register(name, email, password).then(function (res) {
+        Auth.register(name, email, password, invite).then(function (res) {
           if (res.ok) { show('ok', '注册成功，正在进入…'); location.replace('tasks.html'); }
           else show('err', res.error || '注册失败');
         }).catch(function () { show('err', '连不上后端，请先启动 proflow-api'); });

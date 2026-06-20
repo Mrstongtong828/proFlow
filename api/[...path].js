@@ -147,6 +147,9 @@ module.exports = async function handler(req, res) {
         if (!name) return sendJson(res, 400, { ok: false, error: '请填写姓名' });
         if (!isEmail(email)) return sendJson(res, 400, { ok: false, error: '邮箱格式不正确' });
         if (password.length < 6) return sendJson(res, 400, { ok: false, error: '密码至少 6 位' });
+        // 邀请码：设了 INVITE_CODE 环境变量才校验（防止公网任意注册进共享工作区）
+        if (process.env.INVITE_CODE && (b.inviteCode || '').toString().trim() !== process.env.INVITE_CODE)
+          return sendJson(res, 403, { ok: false, error: '邀请码不正确，请向管理员索取' });
         if (await db.get('SELECT id FROM users WHERE email = ?', [email])) return sendJson(res, 409, { ok: false, error: '该邮箱已注册' });
         const { salt, hash } = db.hashPassword(password);
         const r = await db.run('INSERT INTO users (name,email,pass_salt,pass_hash,role,color) VALUES (?,?,?,?,?,?)',

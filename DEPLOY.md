@@ -48,6 +48,7 @@ git push -u origin main
    | `TURSO_DATABASE_URL` | 第一步的 Database URL |
    | `TURSO_AUTH_TOKEN` | 第一步的 Auth Token |
    | `SEED_PASSWORD` | **你自己的强密码**（种子演示账号初始密码，别用默认 proflow123） |
+   | `INVITE_CODE`（可选但**强烈建议**） | 一个只发给团队成员的邀请码。设了之后，公网上别人就算打开网址也无法注册进你们的共享工作区。注册页会自动出现「邀请码」输入框。 |
 5. 点 **Deploy**。等构建完成会给你一个网址，如 `https://proflow-xxx.vercel.app`。
 
 ## 四、初始化数据库（首次必做）
@@ -75,6 +76,19 @@ git push -u origin main
 1. **改掉种子密码**：通过 `SEED_PASSWORD` 设强密码；上线后尽快用各自真实账号。
 2. `TURSO_AUTH_TOKEN` 只放 Vercel 环境变量，**绝不提交进 git**。
 3. GitHub 联动的 PAT 会存到数据库 `settings` 表（不再是本地文件），注意 token 权限最小化。
+
+### GitHub PAT 该给哪些权限
+
+在 GitHub → Settings → Developer settings → **Personal access tokens** 生成。两种都行：
+
+- **Fine-grained token（推荐，权限更细）**：Repository access 选你要联动的仓库；
+  Permissions 给只读即可 —— `Contents: Read-only`、`Issues: Read-only`、
+  `Pull requests: Read-only`、`Metadata: Read-only`（必选）。ProFlow 只读取
+  PR/Issue/里程碑/提交摘要，**不需要任何写权限**。
+- **Classic token**：勾 `repo`（私有库需要）或仅 `public_repo`（只联动公开库）。
+
+填入位置：登录后进「GitHub 仓库」页粘贴保存；验证通过才会存库。
+**注册邀请码（INVITE_CODE）≠ 这个 PAT**，两者无关：前者管"谁能注册"，后者管"读哪个 GitHub 仓库"。
 
 ## 本地开发（两套并存）
 
