@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于本站 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="about" data-title="关于本站">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal"><div><h1>关于 ProFlow</h1><p>一个为个人打造的轻量项目管理中心。</p></div></div>
+
+        <!-- Hero -->
+        <div class="card reveal mb-24" style="overflow:hidden">
+          <div style="background:linear-gradient(120deg,#6366f1,#8b5cf6,#ec4899);padding:48px 32px;color:#fff;text-align:center">
+            <div style="font-size:46px">📂</div>
+            <h2 style="font-size:30px;margin-top:10px">ProFlow · 个人项目管理中心</h2>
+            <p style="opacity:.9;max-width:560px;margin:12px auto 0">把项目、任务、目标、专注与数据统一管理，让每一天都井井有条。</p>
+          </div>
+        </div>
+
+        <!-- 功能特色 -->
+        <div class="grid grid-3 mb-24">
+          <div class="card reveal" style="padding:22px"><div style="font-size:26px">📋</div><h3 class="mt-8">项目与任务</h3><p class="text-2 fs-13 mt-8">项目看板、任务清单、甘特图，全流程掌控进度。</p></div>
+          <div class="card reveal" style="padding:22px"><div style="font-size:26px">🍅</div><h3 class="mt-8">专注计时</h3><p class="text-2 fs-13 mt-8">番茄工作法计时器，专注当下、对抗拖延。</p></div>
+          <div class="card reveal" style="padding:22px"><div style="font-size:26px">🎯</div><h3 class="mt-8">目标 OKR</h3><p class="text-2 fs-13 mt-8">设定季度目标与关键结果，追踪成长进度。</p></div>
+          <div class="card reveal" style="padding:22px"><div style="font-size:26px">📅</div><h3 class="mt-8">日历日程</h3><p class="text-2 fs-13 mt-8">动态生成的月历，清晰标记截止与会议。</p></div>
+          <div class="card reveal" style="padding:22px"><div style="font-size:26px">📊</div><h3 class="mt-8">数据统计</h3><p class="text-2 fs-13 mt-8">可视化图表展示效率数据与时间分布。</p></div>
+          <div class="card reveal" style="padding:22px"><div style="font-size:26px">👥</div><h3 class="mt-8">协作成员</h3><p class="text-2 fs-13 mt-8">邀请伙伴共同推进，分配并跟进任务。</p></div>
+        </div>
+
+        <!-- 动态效果演示（《网页设计》三技法，融入 ProFlow 风格） -->
+        <div class="card reveal mb-24">
+          <div class="card__head"><h3>✨ 动态效果演示</h3><span class="text-3 fs-13">课程要求的 JavaScript 动态网页技法</span></div>
+          <div class="card__body">
+
+            <!-- ① 交换图像 -->
+            <h3 class="fs-15 mb-8">① 交换图像 · 主题预览</h3>
+            <p class="text-2 fs-13 mb-16">把鼠标移到下图上预览 ProFlow 的<b>深色模式</b>，移开恢复浅色 —— 鼠标行为切换图片。</p>
+            <div class="swap-demo mb-8">
+              <div class="swap-figure">
+                <img class="js-swap" src="images/ui-light.svg" data-swap="images/ui-dark.svg" alt="ProFlow 界面预览">
+                <span class="swap-tip">悬停切换 · 浅色 / 深色</span>
+              </div>
+              <p class="text-2 fs-13" style="flex:1;min-width:220px">实现：给 <code>&lt;img&gt;</code> 加 <code>class="js-swap"</code> 与 <code>data-swap</code> 备用图，<code>js/swap.js</code> 在 <code>mouseenter / mouseleave</code> 切换 <code>src</code>，并提前预加载备用图避免首次闪白。</p>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--color-border-2);margin:26px 0">
+
+            <!-- ② 连续滚动 -->
+            <h3 class="fs-15 mb-8">② 图片连续滚动 · 功能速览</h3>
+            <p class="text-2 fs-13 mb-16">下方功能截图<b>无缝循环滚动</b>，鼠标移入暂停、移出继续 —— 定时器驱动。</p>
+            <div class="scroll-wrap" id="pfScrollWrap">
+              <div class="scroll-track" id="pfScrollTrack">
+                <img src="images/feat-kanban.svg" alt="看板视图">
+                <img src="images/feat-gantt.svg" alt="甘特图">
+                <img src="images/feat-stats.svg" alt="数据统计">
+                <img src="images/feat-calendar.svg" alt="日历日程">
+                <img src="images/feat-focus.svg" alt="专注番茄钟">
+              </div>
+            </div>
+            <p class="text-3 fs-13 mt-16">实现见 <code>js/scroll.js</code>：复制一组图片首尾相接，用 <code>setInterval</code> 持续位移，滚满一组即归零实现无缝循环。第三个技法「<b>表单验证</b>」见 <a href="settings.html">设置 · 账户资料</a>。</p>
+
+          </div>
+        </div>
+
+        <!-- 技术说明 -->
+        <div class="grid" style="grid-template-columns:1.4fr 1fr;gap:18px;align-items:start">
+          <div class="card reveal">
+            <div class="card__head"><h3>关于本作品</h3></div>
+            <div class="card__body">
+              <p class="text-2">本网站为《网页设计》课程作业，主题为「个人项目管理中心」，由本人独立完成。综合运用了本学期所学知识：</p>
+              <ul class="text-2 mt-16" style="list-style:disc;padding-left:20px;display:grid;gap:8px">
+                <li><b>DIV+CSS 布局</b>：Flex / Grid 实现响应式排版</li>
+                <li><b>CSS 变量与设计系统</b>：统一配色、圆角、阴影</li>
+                <li><b>JavaScript 动态网页</b>：导航注入、任务勾选、看板拖拽、倒计时、图表动画、模态框</li>
+                <li><b>响应式设计</b>：适配桌面与移动端</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card reveal">
+            <div class="card__head"><h3>站点信息</h3></div>
+            <div class="card__body" style="display:grid;gap:12px">
+              <div class="flex justify-between"><span class="text-3">页面数量</span><b>18 个页面</b></div>
+              <div class="flex justify-between"><span class="text-3">技术栈</span><b>HTML5 / CSS3 / JS</b></div>
+              <div class="flex justify-between"><span class="text-3">版本</span><b>v1.0</b></div>
+              <div class="flex justify-between"><span class="text-3">完成时间</span><b>2026 年 6 月</b></div>
+              <a class="btn btn--primary mt-8" href="profile.html" style="justify-content:center">查看作者信息</a>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品 ｜ Made with ❤️ by 吴彤彤</footer>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+  <script src="js/swap.js" defer></script>
+  <script src="js/scroll.js" defer></script>
+</body>
+</html>

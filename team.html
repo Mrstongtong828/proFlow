@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>协作成员 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .member { padding:22px; text-align:center; position:relative; transition:transform .15s, box-shadow .15s; }
+    .member:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+    .member .avatar { width:64px; height:64px; font-size:24px; margin:0 auto 12px; }
+    .member .role-tag { position:absolute; top:14px; left:14px; }
+    .member .member-actions { display:flex; gap:8px; justify-content:center; margin-top:16px; opacity:0; transition:opacity .15s; }
+    .member:hover .member-actions { opacity:1; }
+    .member .icon-btn-sm { font-size:12px; padding:5px 12px; border-radius:8px; border:1px solid var(--color-border); background:#fff; cursor:pointer; color:var(--text-2); font-weight:600; transition:all .12s; }
+    .member .icon-btn-sm:hover { background:var(--color-bg); }
+    .member .icon-btn-sm.danger:hover { background:var(--red-soft); color:var(--red); border-color:var(--red); }
+    /* 工具栏 */
+    .team-toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:18px; }
+    .team-toolbar .search-box { flex:1; min-width:200px; position:relative; }
+    .team-toolbar .search-box input { width:100%; padding:10px 14px 10px 38px; border:1px solid var(--color-border); border-radius:10px; font-size:13.5px; background:#fff; }
+    .team-toolbar .search-box svg { width:17px; height:17px; position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-3); }
+    .filter-chips { display:flex; gap:8px; flex-wrap:wrap; }
+    .chip { font-size:13px; font-weight:600; padding:7px 14px; border-radius:30px; border:1px solid var(--color-border); background:#fff; color:var(--text-2); cursor:pointer; transition:all .12s; }
+    .chip:hover { border-color:var(--brand); color:var(--brand); }
+    .chip.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .empty-hint { grid-column:1/-1; text-align:center; padding:48px 20px; color:var(--text-3); }
+  </style>
+</head>
+<body data-page="team" data-title="协作成员">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal">
+          <div><h1>协作成员</h1><p>与你一起推进项目的小伙伴，共 <b id="memberCount">4</b> 人。</p></div>
+          <button class="btn btn--primary" onclick="openInvite()">＋ 邀请成员</button>
+        </div>
+
+        <!-- 工具栏：搜索 + 状态筛选 -->
+        <div class="team-toolbar reveal">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="teamSearch" placeholder="按姓名或角色搜索成员…">
+          </div>
+          <div class="filter-chips" id="statusFilter">
+            <button class="chip active" data-status="all">全部</button>
+            <button class="chip" data-status="online">在线</button>
+            <button class="chip" data-status="busy">忙碌</button>
+            <button class="chip" data-status="offline">离线</button>
+          </div>
+        </div>
+
+        <!-- 成员卡片（动态渲染） -->
+        <div class="grid grid-4" id="memberGrid"></div>
+
+        <!-- 成员任务分配表（动态渲染） -->
+        <div class="card reveal mt-24">
+          <div class="card__head">
+            <h3>成员任务分配</h3>
+            <span class="text-3 fs-13">共 <b id="taskTotal">0</b> 个进行中任务</span>
+          </div>
+          <table class="table">
+            <thead><tr><th>成员</th><th>角色</th><th>负责项目</th><th>进行中任务</th><th>状态</th></tr></thead>
+            <tbody id="memberTable"></tbody>
+          </table>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品 · 作者：吴彤彤</footer>
+    </div>
+  </div>
+
+  <!-- 邀请 / 编辑成员模态框 -->
+  <div class="modal-mask" id="inviteModal">
+    <div class="modal">
+      <div class="modal__head">
+        <h3 id="inviteTitle">邀请成员</h3>
+        <button class="icon-btn" onclick="closeModal('inviteModal')">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="field"><label>姓名 *</label><input type="text" id="mName" placeholder="输入成员姓名…"></div>
+        <div class="field"><label>角色</label>
+          <select id="mTag">
+            <option value="开发">开发</option>
+            <option value="设计">设计</option>
+            <option value="测试">测试</option>
+            <option value="产品">产品</option>
+            <option value="导师">导师</option>
+          </select>
+        </div>
+        <div class="field"><label>职位描述</label><input type="text" id="mRole" placeholder="如：前端开发 / UI 设计师"></div>
+        <div class="field"><label>电子邮箱</label><input type="email" id="mEmail" placeholder="name@example.com"></div>
+        <div class="field"><label>负责项目</label><input type="text" id="mProject" placeholder="如：作品集改版"></div>
+        <div class="field"><label>当前状态</label>
+          <select id="mStatus">
+            <option value="online">在线</option>
+            <option value="busy">忙碌</option>
+            <option value="offline">离线</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn" onclick="closeModal('inviteModal')">取消</button>
+        <button class="btn btn--primary" onclick="saveMember()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成员详情模态框 -->
+  <div class="modal-mask" id="memberDetailModal">
+    <div class="modal">
+      <div class="modal__head">
+        <h3>成员详情</h3>
+        <button class="icon-btn" onclick="closeModal('memberDetailModal')">✕</button>
+      </div>
+      <div class="modal__body" id="memberDetailBody"></div>
+      <div class="modal__foot">
+        <button class="btn btn--primary" onclick="closeModal('memberDetailModal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+  /* ============ 协作成员：数据驱动的增删查改 ============ */
+  const STATUS_META = {
+    online:  { label:'在线', pill:'b-green', active:'活跃',  activePill:'b-green' },
+    busy:    { label:'忙碌', pill:'b-amber', active:'评审中', activePill:'b-amber' },
+    offline: { label:'离线', pill:'b-gray',  active:'空闲',  activePill:'b-gray'  },
+  };
+  const AVATAR_COLORS = [
+    'linear-gradient(135deg,#34d399,#059669)',
+    'linear-gradient(135deg,#60a5fa,#2563eb)',
+    'linear-gradient(135deg,#fb7185,#e11d48)',
+    'linear-gradient(135deg,#fbbf24,#d97706)',
+    'linear-gradient(135deg,#a78bfa,#7c3aed)',
+    'linear-gradient(135deg,#22d3ee,#0891b2)',
+  ];
+
+  let TEAM = [
+    { id:1, name:'吴彤彤', role:'项目负责人 · 我', tag:'负责人', project:'全部', projects:6, tasks:12, status:'online', email:'2974289698@qq.com', owner:true, color:null },
+    { id:2, name:'王同学', role:'前端开发',       tag:'开发',  project:'作品集改版', projects:2, tasks:4, status:'online',  email:'wang@example.com',    color:AVATAR_COLORS[0] },
+    { id:3, name:'陈晨',   role:'UI 设计师',      tag:'设计',  project:'作品集改版', projects:1, tasks:2, status:'offline', email:'chen@example.com',    color:AVATAR_COLORS[1] },
+    { id:4, name:'李老师', role:'毕设导师',       tag:'导师',  project:'毕设平台',   projects:1, tasks:1, status:'busy',    email:'teacher@example.com', color:AVATAR_COLORS[2] },
+  ];
+  let nextId = 5;
+  let editingId = null;
+  let curFilter = 'all';
+
+  function visibleTeam() {
+    const q = (document.getElementById('teamSearch').value || '').trim().toLowerCase();
+    return TEAM.filter(m => {
+      const okStatus = curFilter === 'all' || m.status === curFilter;
+      const okSearch = !q || (m.name + ' ' + m.role + ' ' + m.tag).toLowerCase().includes(q);
+      return okStatus && okSearch;
+    });
+  }
+
+  function renderTeam() {
+    const list = visibleTeam();
+    const grid = document.getElementById('memberGrid');
+    const tbody = document.getElementById('memberTable');
+
+    // 卡片
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="empty-hint">没有符合条件的成员 🙅</div>';
+    } else {
+      grid.innerHTML = list.map(m => {
+        const s = STATUS_META[m.status];
+        const colorStyle = m.color ? `style="background:${m.color}"` : '';
+        return `
+          <div class="card member reveal" data-search="${m.name} ${m.role}">
+            <span class="badge-pill b-blue role-tag">${m.tag}</span>
+            <div class="avatar" ${colorStyle}>${m.name.charAt(0)}</div>
+            <h3>${m.name}</h3>
+            <p class="text-3 fs-13">${m.role}</p>
+            <div class="flex gap-8 justify-between mt-16">
+              <span class="text-2 fs-13">${m.projects} 个项目</span>
+              <span class="badge-pill ${s.pill}">${s.label}</span>
+            </div>
+            <div class="member-actions">
+              <button class="icon-btn-sm" onclick="showDetail(${m.id})">详情</button>
+              <button class="icon-btn-sm" onclick="openEdit(${m.id})">编辑</button>
+              ${m.owner ? '' : `<button class="icon-btn-sm danger" onclick="removeMember(${m.id})">移除</button>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // 任务分配表
+    tbody.innerHTML = list.map(m => {
+      const s = STATUS_META[m.status];
+      const roleName = m.owner ? '负责人' : m.tag;
+      return `<tr>
+        <td>${m.name}</td><td>${roleName}</td><td>${m.project || '—'}</td><td>${m.tasks}</td>
+        <td><span class="badge-pill ${s.activePill}">${s.active}</span></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" class="text-3" style="text-align:center;padding:24px">暂无成员</td></tr>';
+
+    // 计数
+    document.getElementById('memberCount').textContent = TEAM.length;
+    document.getElementById('taskTotal').textContent = TEAM.reduce((sum, m) => sum + Number(m.tasks || 0), 0);
+
+    revealOnLoad();
+  }
+
+  function openInvite() {
+    editingId = null;
+    document.getElementById('inviteTitle').textContent = '邀请成员';
+    ['mName','mRole','mEmail','mProject'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('mTag').value = '开发';
+    document.getElementById('mStatus').value = 'online';
+    openModal('inviteModal');
+  }
+
+  function openEdit(id) {
+    const m = TEAM.find(x => x.id === id); if (!m) return;
+    editingId = id;
+    document.getElementById('inviteTitle').textContent = '编辑成员';
+    document.getElementById('mName').value = m.name;
+    document.getElementById('mTag').value = m.owner ? '导师' : m.tag;
+    document.getElementById('mRole').value = m.role;
+    document.getElementById('mEmail').value = m.email || '';
+    document.getElementById('mProject').value = m.project || '';
+    document.getElementById('mStatus').value = m.status;
+    openModal('inviteModal');
+  }
+
+  function saveMember() {
+    const name = document.getElementById('mName').value.trim();
+    if (!name) { toast('请填写成员姓名'); return; }
+    const data = {
+      name,
+      tag:    document.getElementById('mTag').value,
+      role:   document.getElementById('mRole').value.trim() || document.getElementById('mTag').value,
+      email:  document.getElementById('mEmail').value.trim(),
+      project:document.getElementById('mProject').value.trim(),
+      status: document.getElementById('mStatus').value,
+    };
+    if (editingId) {
+      const m = TEAM.find(x => x.id === editingId);
+      Object.assign(m, data);
+      if (m.owner) m.role = data.role || '项目负责人 · 我';
+      toast('成员信息已更新');
+    } else {
+      TEAM.push({
+        id: nextId++, ...data, owner:false, projects: data.project ? 1 : 0, tasks: 0,
+        color: AVATAR_COLORS[(TEAM.length - 1) % AVATAR_COLORS.length],
+      });
+      toast(`已邀请「${name}」加入团队`);
+    }
+    closeModal('inviteModal');
+    renderTeam();
+  }
+
+  function removeMember(id) {
+    const m = TEAM.find(x => x.id === id); if (!m || m.owner) return;
+    if (!confirm(`确定将「${m.name}」移出协作团队吗？`)) return;
+    TEAM = TEAM.filter(x => x.id !== id);
+    toast(`已移除「${m.name}」`);
+    renderTeam();
+  }
+
+  function showDetail(id) {
+    const m = TEAM.find(x => x.id === id); if (!m) return;
+    const s = STATUS_META[m.status];
+    const colorStyle = m.color ? `style="background:${m.color};width:64px;height:64px;font-size:24px"` : 'style="width:64px;height:64px;font-size:24px"';
+    document.getElementById('memberDetailBody').innerHTML = `
+      <div style="text-align:center;margin-bottom:18px">
+        <div class="avatar" ${colorStyle}>${m.name.charAt(0)}</div>
+        <h3 style="margin-top:10px">${m.name} ${m.owner ? '<span class="badge-pill b-purple">负责人</span>' : ''}</h3>
+        <p class="text-3 fs-13">${m.role}</p>
+      </div>
+      <div class="info-row" style="display:grid;grid-template-columns:96px 1fr;padding:10px 0;border-bottom:1px solid var(--color-border-2)"><span class="text-3">角色</span><b>${m.owner ? '负责人' : m.tag}</b></div>
+      <div class="info-row" style="display:grid;grid-template-columns:96px 1fr;padding:10px 0;border-bottom:1px solid var(--color-border-2)"><span class="text-3">电子邮箱</span><b>${m.email || '未填写'}</b></div>
+      <div class="info-row" style="display:grid;grid-template-columns:96px 1fr;padding:10px 0;border-bottom:1px solid var(--color-border-2)"><span class="text-3">负责项目</span><b>${m.project || '—'}（${m.projects} 个）</b></div>
+      <div class="info-row" style="display:grid;grid-template-columns:96px 1fr;padding:10px 0;border-bottom:1px solid var(--color-border-2)"><span class="text-3">进行中任务</span><b>${m.tasks} 个</b></div>
+      <div class="info-row" style="display:grid;grid-template-columns:96px 1fr;padding:10px 0"><span class="text-3">当前状态</span><span class="badge-pill ${s.pill}">${s.label}</span></div>`;
+    openModal('memberDetailModal');
+  }
+
+  // 搜索 + 状态筛选
+  document.getElementById('teamSearch').addEventListener('input', renderTeam);
+  document.getElementById('statusFilter').addEventListener('click', e => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    document.querySelectorAll('#statusFilter .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    curFilter = chip.dataset.status;
+    renderTeam();
+  });
+
+  renderTeam();
+  </script>
+</body>
+</html>

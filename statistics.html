@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据统计 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="stats" data-title="数据统计">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal">
+          <div><h1>数据统计</h1><p>任务与项目的实时数据分析。</p></div>
+        </div>
+
+        <div class="grid grid-4 mb-24">
+          <div class="card stat-card reveal"><div class="num" id="stDone">0</div><div class="lbl">已完成任务</div><div class="delta up">累计完成</div></div>
+          <div class="card stat-card reveal"><div class="num" id="stInProgress">0</div><div class="lbl">进行中任务</div><div class="delta up">正在推进</div></div>
+          <div class="card stat-card reveal"><div class="num" id="stRate">0%</div><div class="lbl">总完成率</div><div class="delta up">完成占比</div></div>
+          <div class="card stat-card reveal"><div class="num" id="stProjects">0</div><div class="lbl">项目总数</div><div class="delta up">含进行中与归档</div></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns:1.6fr 1fr;gap:18px">
+          <!-- 柱状图：各状态任务数 -->
+          <div class="card reveal">
+            <div class="card__head"><h3>各状态任务数</h3></div>
+            <div class="card__body">
+              <div class="bars" id="stBars"></div>
+            </div>
+          </div>
+
+          <!-- 环形图：任务状态占比 -->
+          <div class="card reveal">
+            <div class="card__head"><h3>任务状态占比</h3></div>
+            <div class="card__body" style="display:flex;flex-direction:column;align-items:center;gap:18px">
+              <div class="donut" id="stDonut">
+                <div class="donut-c"><b id="stDonutTotal">0</b><span>总任务</span></div>
+              </div>
+              <div style="width:100%;display:grid;gap:8px" id="stLegend"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card reveal mt-24">
+          <div class="card__head"><h3>各项目完成进度</h3></div>
+          <div class="card__body" style="display:grid;gap:16px" id="stProjList"></div>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品</footer>
+    </div>
+  </div>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/statistics.js"></script>
+</body>
+</html>

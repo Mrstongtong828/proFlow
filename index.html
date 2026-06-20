@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仪表盘 · ProFlow 个人项目管理中心</title>
+  <meta name="description" content="ProFlow —— 个人项目管理中心，统一管理你的项目、任务、目标与进度。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="dashboard" data-title="仪表盘">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+
+        <div class="page-head reveal">
+          <div>
+            <h1 id="dashGreet">你好 👋</h1>
+            <p id="dashSub">正在加载今日工作总览…</p>
+          </div>
+          <div class="flex gap-12">
+            <a class="btn" href="statistics.html">查看统计</a>
+            <button class="btn btn--primary" onclick="location.href='tasks.html'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              新建任务
+            </button>
+          </div>
+        </div>
+
+        <!-- 统计卡 -->
+        <div class="grid grid-4 mb-24">
+          <div class="card stat-card reveal">
+            <div class="top">
+              <div class="ic" style="background:var(--brand-soft);color:var(--brand)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="badge-pill b-blue">进行中</span>
+            </div>
+            <div class="num" id="dashActiveProjects">0</div>
+            <div class="lbl">活跃项目</div>
+            <div class="delta up">进行中的项目数</div>
+          </div>
+          <div class="card stat-card reveal">
+            <div class="top">
+              <div class="ic" style="background:var(--green-soft);color:var(--green)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <span class="badge-pill b-green">本周</span>
+            </div>
+            <div class="num" id="dashDoneTasks">0</div>
+            <div class="lbl">已完成任务</div>
+            <div class="delta up" id="dashDoneRate">完成率 —</div>
+          </div>
+          <div class="card stat-card reveal">
+            <div class="top">
+              <div class="ic" style="background:var(--amber-soft);color:var(--amber)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </div>
+              <span class="badge-pill b-amber">待处理</span>
+            </div>
+            <div class="num" id="dashTodo">0</div>
+            <div class="lbl">待办事项</div>
+            <div class="delta down">未完成的任务</div>
+          </div>
+          <div class="card stat-card reveal">
+            <div class="top">
+              <div class="ic" style="background:var(--purple-soft);color:var(--purple)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+              </div>
+              <span class="badge-pill b-purple">进度</span>
+            </div>
+            <div class="num" id="dashOverall">0%</div>
+            <div class="lbl">总完成率</div>
+            <div class="delta up">全部任务完成占比</div>
+          </div>
+        </div>
+
+        <!-- 主内容两列 -->
+        <div class="grid" style="grid-template-columns: 1.7fr 1fr;">
+
+          <!-- 左列 -->
+          <div class="grid" style="gap:18px">
+            <!-- 进行中的项目 -->
+            <div class="card reveal">
+              <div class="card__head">
+                <h3>进行中的项目</h3>
+                <a class="btn btn--ghost btn--sm" href="projects.html">查看全部 →</a>
+              </div>
+              <div class="card__body" style="display:grid;gap:18px" id="dashProjects"></div>
+            </div>
+
+            <!-- 今日任务 -->
+            <div class="card reveal">
+              <div class="card__head">
+                <h3>我的待办</h3>
+                <span class="text-3 fs-13" id="taskProgress">—</span>
+              </div>
+              <div class="card__body" style="padding:10px 14px" id="dashTasks"></div>
+            </div>
+          </div>
+
+          <!-- 右列 -->
+          <div class="grid" style="gap:18px">
+            <!-- 团队任务量 -->
+            <div class="card reveal">
+              <div class="card__head"><h3>团队任务量</h3></div>
+              <div class="card__body" style="padding:8px 20px" id="dashMembers"></div>
+            </div>
+
+            <!-- 最近动态 -->
+            <div class="card reveal">
+              <div class="card__head"><h3>最近动态</h3></div>
+              <div class="card__body">
+                <div class="timeline" id="dashTimeline"></div>
+                <a class="btn btn--ghost btn--sm mt-8" href="activity.html" style="width:100%;justify-content:center">查看全部动态</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品 ｜ <a href="profile.html">联系作者</a></footer>
+    </div>
+  </div>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

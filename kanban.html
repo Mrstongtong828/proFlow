@@ -1,0 +1,51 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>看板 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="kanban" data-title="看板">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal">
+          <div>
+            <h1>看板</h1>
+            <p>拖动卡片可在不同状态列之间移动，模拟真实任务流转。</p>
+          </div>
+          <button class="btn btn--primary" onclick="location.href='tasks.html'">＋ 添加卡片</button>
+        </div>
+
+        <div class="alert info reveal">
+          <span>🖱️</span><span>提示：直接用鼠标<strong>拖拽</strong>卡片到其他列即可改变任务状态（实时保存）。</span>
+        </div>
+
+        <div class="kanban reveal">
+          <div class="kanban__col" data-status="待办">
+            <h4><span class="dotc" style="background:var(--text-3)"></span>待办 <span class="count">0</span></h4>
+            <div class="kanban__drop"></div>
+          </div>
+          <div class="kanban__col" data-status="进行中">
+            <h4><span class="dotc" style="background:var(--blue)"></span>进行中 <span class="count">0</span></h4>
+            <div class="kanban__drop"></div>
+          </div>
+          <div class="kanban__col" data-status="待评审">
+            <h4><span class="dotc" style="background:var(--amber)"></span>待评审 <span class="count">0</span></h4>
+            <div class="kanban__drop"></div>
+          </div>
+          <div class="kanban__col" data-status="已完成">
+            <h4><span class="dotc" style="background:var(--green)"></span>已完成 <span class="count">0</span></h4>
+            <div class="kanban__drop"></div>
+          </div>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品</footer>
+    </div>
+  </div>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/kanban.js"></script>
+</body>
+</html>

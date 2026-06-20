@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>帮助中心 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .faq{border-bottom:1px solid var(--color-border-2)}
+    .faq summary{padding:18px 4px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+    .faq summary::-webkit-details-marker{display:none}
+    .faq summary::after{content:"＋";color:var(--text-3);font-size:18px}
+    .faq[open] summary::after{content:"－"}
+    .faq p{padding:0 4px 18px;color:var(--text-2)}
+  </style>
+</head>
+<body data-page="help" data-title="帮助中心">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal"><div><h1>帮助中心</h1><p>使用指南与常见问题。</p></div></div>
+
+        <!-- 快速入口 -->
+        <div class="grid grid-3 mb-24">
+          <div class="card reveal" style="padding:22px"><div style="font-size:28px">🚀</div><h3 class="mt-8">快速开始</h3><p class="text-2 fs-13 mt-8">3 分钟了解如何创建项目、添加任务并开始专注。</p></div>
+          <div class="card reveal" style="padding:22px"><div style="font-size:28px">🍅</div><h3 class="mt-8">专注计时</h3><p class="text-2 fs-13 mt-8">用番茄工作法管理时间，提升学习与工作效率。</p></div>
+          <div class="card reveal" style="padding:22px"><div style="font-size:28px">📊</div><h3 class="mt-8">数据统计</h3><p class="text-2 fs-13 mt-8">查看任务完成情况与时间投入分析。</p></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns:1.6fr 1fr;gap:18px;align-items:start">
+          <div class="card reveal">
+            <div class="card__head"><h3>常见问题 FAQ</h3></div>
+            <div class="card__body" style="padding:6px 22px">
+              <details class="faq" open><summary>如何创建一个新项目？</summary><p>点击左侧导航「我的项目」，再点右上角「＋ 新建项目」按钮，填写项目名称与截止日期即可。</p></details>
+              <details class="faq"><summary>看板上的卡片怎么移动？</summary><p>进入「看板」页面，用鼠标直接拖拽卡片到目标状态列即可改变任务状态。</p></details>
+              <details class="faq"><summary>专注计时如何使用？</summary><p>进入「专注计时」，填写任务并选择时长（或使用番茄/深度/休息预设），点击「开始专注」。可随时暂停或重置。</p></details>
+              <details class="faq"><summary>任务怎样标记完成？</summary><p>在「任务清单」或仪表盘中，点击任务前的方框即可勾选完成，再次点击取消。</p></details>
+              <details class="faq"><summary>数据会保存吗？</summary><p>本站为课程演示作品，数据为示例内容，刷新后恢复初始状态。</p></details>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="card__head"><h3>联系我们</h3></div>
+            <div class="card__body" style="display:grid;gap:14px">
+              <div class="list-item" style="border:none;padding:8px 0"><span style="font-size:20px">📧</span><div><b>邮箱</b><br><span class="text-3 fs-13">your-email@example.com</span></div></div>
+              <div class="list-item" style="border:none;padding:8px 0"><span style="font-size:20px">📱</span><div><b>电话</b><br><span class="text-3 fs-13">138-0000-0000</span></div></div>
+              <a class="btn btn--primary" href="profile.html" style="justify-content:center">前往个人信息页</a>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品</footer>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+</body>
+</html>

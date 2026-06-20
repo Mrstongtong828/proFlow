@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任务清单 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 任务行删除按钮（hover 显现） */
+    .task-row .js-toggle { cursor: pointer; }
+    .task-del { margin-left: 4px; border: none; background: none; color: var(--text-3);
+      font-size: 20px; line-height: 1; cursor: pointer; width: 26px; height: 26px;
+      border-radius: 7px; opacity: 0; flex-shrink: 0; transition: all .15s; }
+    .task-row:hover .task-del { opacity: 1; }
+    .task-del:hover { background: var(--red-soft); color: var(--red); }
+    /* 新建任务栏输入框 */
+    .addbar input, .addbar select { padding: 10px 13px; border: 1px solid var(--color-border);
+      border-radius: 10px; font-size: 14px; background: var(--color-surface); color: var(--text-1); }
+    .addbar input:focus, .addbar select:focus { outline: none; border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft); }
+    /* 指派对象徽章（任务行） */
+    .task-assignee { display: inline-flex; align-items: center; gap: 5px; font-size: 12px;
+      color: var(--text-2); background: var(--color-bg); padding: 3px 9px 3px 4px; border-radius: 20px; }
+    .task-assignee .av { width: 18px; height: 18px; border-radius: 50%; background: var(--brand);
+      color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .task-mine-tag { font-size: 11px; color: var(--brand); border: 1px solid var(--brand-soft);
+      background: var(--brand-soft); padding: 2px 7px; border-radius: 20px; }
+    /* 任务标题里的 [[笔记]] 引用，点击跳转笔记页 */
+    .task-wikilink { color: var(--brand-dark); background: var(--brand-soft); padding: 1px 7px;
+      border-radius: 6px; text-decoration: none; font-size: .92em; white-space: nowrap; }
+    .task-wikilink:hover { background: var(--brand); color: #fff; }
+  </style>
+</head>
+<body data-page="tasks" data-title="任务清单">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal">
+          <div>
+            <h1>任务清单</h1>
+            <p>点击任意任务即可标记完成 / 取消完成；标题里写 <code>[[笔记名]]</code> 可一键跳到对应笔记。</p>
+          </div>
+          <button class="btn btn--primary" onclick="document.getElementById('newTaskTitle').focus()">＋ 新建任务</button>
+        </div>
+
+        <!-- 进度概览 -->
+        <div class="card reveal mb-24">
+          <div class="card__body">
+            <div class="flex justify-between mb-16">
+              <b>本周完成进度</b>
+              <span class="text-2 fs-13" id="taskProgress">1 / 8 已完成</span>
+            </div>
+            <div class="progress green"><span id="taskProgressBar" style="width:12%"></span></div>
+          </div>
+        </div>
+
+        <div class="tabs reveal">
+          <div class="tab active" data-filter="all">全部任务</div>
+          <div class="tab" data-filter="mine">指派给我的</div>
+        </div>
+
+        <!-- 新建任务（提交后 POST 到后端，真实持久化） -->
+        <form id="addTaskForm" class="card reveal addbar mb-16"><div class="card__body" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input id="newTaskTitle" type="text" placeholder="新建任务，输入标题…" style="flex:2;min-width:200px">
+          <select id="newTaskProject" title="所属项目" style="flex:1;min-width:120px">
+            <option value="">（无项目）</option>
+          </select>
+          <select id="newTaskPriority">
+            <option value="">无优先级</option>
+            <option value="紧急">紧急</option>
+            <option value="重要">重要</option>
+            <option value="沟通">沟通</option>
+            <option value="日常">日常</option>
+            <option value="挑战">挑战</option>
+          </select>
+          <input id="newTaskDue" type="text" placeholder="截止（如 今天 / 6/30）" style="flex:1;min-width:120px">
+          <select id="newTaskAssignee" title="指派给" style="flex:1;min-width:130px">
+            <option value="">指派给我自己</option>
+          </select>
+          <button type="submit" class="btn btn--primary">＋ 发布任务</button>
+        </div></form>
+
+        <!-- 任务分组：由 js/tasks.js 从后端 /api/tasks 动态渲染（勾选 / 删除均实时持久化） -->
+        <div id="taskGroups">
+          <div class="card"><div class="card__body text-3" style="text-align:center;padding:28px">正在从后端加载任务…</div></div>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品</footer>
+    </div>
+  </div>
+  <script src="js/auth.js"></script>
+  <script>Auth.requireAuth();</script>
+  <script src="js/app.js"></script>
+  <script src="js/tasks.js" defer></script>
+</body>
+</html>

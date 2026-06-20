@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>笔记 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ===== 笔记工作台：左列表 + 右编辑/预览 ===== */
+    .notes-wrap { display:grid; grid-template-columns:300px 1fr; gap:18px; align-items:start; }
+    @media (max-width:900px){ .notes-wrap{ grid-template-columns:1fr; } }
+
+    /* 左：列表 */
+    .notes-list { position:sticky; top:80px; max-height:calc(100vh - 120px); display:flex; flex-direction:column; }
+    .notes-list .card__body { padding:12px; overflow:auto; }
+    .nl-search { width:100%; padding:9px 12px; border:1px solid var(--color-border); border-radius:9px;
+      font-size:13px; margin-bottom:10px; background:var(--color-surface); color:var(--text-1); }
+    .nl-search:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-soft); }
+    .nl-item { padding:9px 11px; border-radius:9px; cursor:pointer; margin-bottom:3px; transition:background .12s; }
+    .nl-item:hover{ background:var(--color-bg); }
+    .nl-item.active{ background:var(--brand-soft); }
+    .nl-item b{ font-size:13.5px; color:var(--text-1); display:block; line-height:1.4;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nl-item small{ font-size:11px; color:var(--text-3); }
+    .nl-item.active b{ color:var(--brand-dark); }
+    .nl-folder{ font-size:11px; color:var(--text-3); margin:12px 6px 5px; font-weight:600; letter-spacing:.3px; }
+    .nl-empty{ color:var(--text-3); font-size:13px; text-align:center; padding:24px 8px; }
+    /* 文件夹树 */
+    .tree-row{ display:flex; align-items:center; gap:5px; padding:6px 8px; border-radius:8px;
+      cursor:pointer; transition:background .12s; white-space:nowrap; overflow:hidden; }
+    .tree-row:hover{ background:var(--color-bg); }
+    .tree-folder{ font-weight:600; color:var(--text-2); font-size:13px; }
+    .tree-folder .caret{ width:14px; display:inline-block; transition:transform .15s; color:var(--text-3); flex-shrink:0; }
+    .tree-folder.collapsed .caret{ transform:rotate(-90deg); }
+    .tree-file{ font-size:13.5px; color:var(--text-1); overflow:hidden; text-overflow:ellipsis; }
+    .tree-file.active{ background:var(--brand-soft); }
+    .tree-file.active .tf-title{ color:var(--brand-dark); font-weight:600; }
+    .tf-title{ overflow:hidden; text-overflow:ellipsis; }
+    .tree-count{ color:var(--text-3); font-size:11px; font-weight:400; }
+
+    /* 右：编辑器 */
+    .editor-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .editor-head .meta{ flex:1; min-width:160px; }
+    .editor-head .meta b{ font-size:16px; }
+    .editor-head .meta small{ display:block; color:var(--text-3); font-size:12px; margin-top:2px; }
+    .seg{ display:inline-flex; background:var(--color-bg); border-radius:9px; padding:3px; }
+    .seg button{ border:none; background:none; padding:6px 14px; border-radius:7px; font-size:13px;
+      color:var(--text-2); cursor:pointer; font-weight:600; }
+    .seg button.active{ background:var(--color-surface); color:var(--brand); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .note-editor{ width:100%; min-height:60vh; border:1px solid var(--color-border); border-radius:11px;
+      padding:18px; font-family:'Cascadia Code','Consolas','Microsoft YaHei',monospace; font-size:14px;
+      line-height:1.75; resize:vertical; background:var(--color-surface); color:var(--text-1); }
+    .note-editor:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-soft); }
+    .dirty-dot{ color:var(--amber); font-size:12px; }
+
+    /* Markdown 预览样式 */
+    .md-view{ font-size:15px; line-height:1.8; color:var(--text-1); padding:6px 2px; min-height:50vh; }
+    .md-view h1,.md-view h2,.md-view h3{ margin:1.1em 0 .5em; line-height:1.3; }
+    .md-view h1{ font-size:25px; border-bottom:1px solid var(--color-border); padding-bottom:.3em; }
+    .md-view h2{ font-size:21px; } .md-view h3{ font-size:17px; }
+    .md-view p{ margin:.6em 0; }
+    .md-view ul,.md-view ol{ margin:.5em 0; padding-left:1.5em; }
+    .md-view li{ margin:.25em 0; }
+    .md-view code{ background:var(--color-bg); padding:2px 6px; border-radius:5px; font-size:.88em;
+      font-family:'Cascadia Code','Consolas',monospace; color:#c026d3; }
+    .md-view pre{ background:#1e2230; color:#e6e9f0; padding:14px 16px; border-radius:10px; overflow:auto; margin:.8em 0; }
+    .md-view pre code{ background:none; color:inherit; padding:0; }
+    .md-view blockquote{ border-left:3px solid var(--brand); background:var(--brand-soft);
+      margin:.7em 0; padding:.5em 1em; border-radius:0 8px 8px 0; color:var(--text-2); }
+    .md-view a{ color:var(--brand-dark); }
+    .md-view hr{ border:none; border-top:1px solid var(--color-border); margin:1.4em 0; }
+    .md-view img{ max-width:100%; border-radius:8px; }
+    .md-view .md-img{ display:block; margin:.8em 0; box-shadow:0 2px 12px rgba(40,46,80,.1); }
+    /* Obsidian Callout 提示框 */
+    .md-view .callout{ border-left:4px solid var(--brand); background:var(--brand-soft);
+      border-radius:0 10px 10px 0; padding:12px 16px; margin:.9em 0; }
+    .md-view .callout-title{ font-weight:700; color:var(--text-1); margin-bottom:4px; }
+    .md-view .callout-body{ color:var(--text-2); font-size:.95em; }
+    .md-view .callout.cl-warning,.md-view .callout.cl-caution{ border-color:var(--amber); background:rgba(245,158,11,.1); }
+    .md-view .callout.cl-danger,.md-view .callout.cl-error,.md-view .callout.cl-bug{ border-color:var(--red); background:rgba(239,68,68,.08); }
+    .md-view .callout.cl-success,.md-view .callout.cl-tip,.md-view .callout.cl-done{ border-color:var(--green); background:rgba(16,185,129,.1); }
+    .md-view .callout.cl-info,.md-view .callout.cl-note{ border-color:var(--brand); background:var(--brand-soft); }
+    .md-view table{ border-collapse:collapse; margin:.8em 0; }
+    .md-view th,.md-view td{ border:1px solid var(--color-border); padding:6px 12px; }
+    .md-view .wikilink{ color:var(--brand-dark); background:var(--brand-soft); padding:1px 6px;
+      border-radius:5px; cursor:pointer; text-decoration:none; font-size:.95em; }
+    .md-view .wikilink.broken{ color:var(--text-3); background:var(--color-bg); cursor:default; }
+    .md-view .tag{ color:var(--brand); background:var(--brand-soft); padding:1px 7px; border-radius:20px; font-size:.85em; }
+    .md-view .task-li{ list-style:none; margin-left:-1.2em; }
+    .md-view .task-li input{ margin-right:7px; }
+    .md-view .frontmatter{ background:var(--color-bg); border:1px dashed var(--color-border);
+      border-radius:9px; padding:10px 14px; margin-bottom:1em; font-size:13px; color:var(--text-2); }
+    .md-view .frontmatter b{ color:var(--text-1); }
+
+    .note-placeholder{ text-align:center; color:var(--text-3); padding:80px 20px; }
+    .note-placeholder .big{ font-size:46px; margin-bottom:10px; }
+    /* 仓库连接状态徽章 */
+    .vault-status{ display:inline-flex; align-items:center; gap:7px; padding:6px 13px; border-radius:20px;
+      font-size:13px; font-weight:600; border:1px solid var(--color-border); background:var(--color-surface); }
+    .vault-status .led{ width:9px; height:9px; border-radius:50%; background:var(--text-3); flex-shrink:0; }
+    .vault-status.online{ color:var(--green); border-color:rgba(16,185,129,.35); background:rgba(16,185,129,.08); }
+    .vault-status.online .led{ background:var(--green); box-shadow:0 0 0 3px rgba(16,185,129,.18); animation:pulse 2s infinite; }
+    .vault-status.offline{ color:var(--text-3); }
+    .vault-status.offline .led{ background:var(--text-3); }
+    @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.45} }
+    .head-actions{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    /* 连接面板（模态） */
+    .vault-list{ margin:6px 0 4px; max-height:240px; overflow:auto; }
+    .vault-opt{ display:flex; align-items:center; gap:10px; padding:11px 13px; border:1px solid var(--color-border);
+      border-radius:10px; margin-bottom:8px; cursor:pointer; transition:all .12s; }
+    .vault-opt:hover{ border-color:var(--brand); background:var(--brand-soft); }
+    .vault-opt.cur{ border-color:var(--green); background:rgba(16,185,129,.07); }
+    .vault-opt b{ font-size:14px; color:var(--text-1); }
+    .vault-opt small{ display:block; color:var(--text-3); font-size:12px; margin-top:2px; word-break:break-all; }
+    .vault-opt .cur-tag{ margin-left:auto; font-size:11px; color:var(--green); font-weight:700; flex-shrink:0; }
+    .vault-opt.missing{ opacity:.5; cursor:not-allowed; }
+    .vault-manual{ display:flex; gap:8px; margin-top:10px; }
+    .vault-manual input{ flex:1; padding:10px 12px; border:1px solid var(--color-border); border-radius:9px;
+      font-size:13px; background:var(--color-surface); color:var(--text-1); }
+    .vault-manual input:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-soft); }
+  </style>
+</head>
+<body data-page="notes" data-title="笔记">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal">
+          <div>
+            <h1>笔记</h1>
+            <p>连接本地 Obsidian 仓库 <b id="vaultName">…</b>，编辑实时写回 <code>.md</code> 文件。</p>
+          </div>
+          <div class="head-actions">
+            <span class="vault-status offline" id="vaultStatus" title="仓库连接状态">
+              <span class="led"></span><span id="vaultStatusText">检测中…</span>
+            </span>
+            <button class="btn" id="connectVaultBtn">🔗 连接 Obsidian</button>
+            <button class="btn btn--primary" id="newNoteBtn">＋ 新建笔记</button>
+          </div>
+        </div>
+
+        <div class="notes-wrap reveal">
+          <!-- 左：笔记列表 -->
+          <div class="card notes-list">
+            <div class="card__body">
+              <input type="text" class="nl-search" id="noteSearch" placeholder="🔍 搜索笔记标题 / 文件夹…">
+              <div id="noteListBox">
+                <div class="nl-empty">正在从仓库加载…</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：编辑 / 预览 -->
+          <div class="card">
+            <div class="card__body">
+              <div id="editorPane" style="display:none">
+                <div class="editor-head mb-16">
+                  <div class="meta">
+                    <b id="noteTitle">—</b>
+                    <small id="noteMeta"></small>
+                  </div>
+                  <div class="seg">
+                    <button id="tabPreview" class="active" type="button">预览</button>
+                    <button id="tabEdit" type="button">编辑</button>
+                  </div>
+                  <button class="btn btn--primary" id="saveNoteBtn" type="button" disabled>保存</button>
+                  <button class="btn" id="renameNoteBtn" type="button" title="重命名 / 移动到其它文件夹">重命名 / 移动</button>
+                  <button class="btn" id="openObsidianBtn" type="button" title="在 Obsidian 桌面端打开">在 Obsidian 打开</button>
+                  <button class="btn" id="deleteNoteBtn" type="button" style="color:var(--red)">删除</button>
+                </div>
+                <div id="mdView" class="md-view"></div>
+                <textarea id="mdEditor" class="note-editor" style="display:none" spellcheck="false"></textarea>
+              </div>
+
+              <div id="placeholder" class="note-placeholder">
+                <div class="big">📝</div>
+                <p>从左侧选择一篇笔记开始阅读 / 编辑</p>
+                <p class="fs-13 text-3 mt-8">或点右上角「新建笔记」</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品</footer>
+    </div>
+  </div>
+
+  <!-- 连接 Obsidian 仓库面板 -->
+  <div class="modal-mask" id="connectModal">
+    <div class="modal">
+      <div class="modal__head">
+        <h3>连接本地 Obsidian 仓库</h3>
+        <button class="icon-btn" onclick="closeModal('connectModal')">✕</button>
+      </div>
+      <div class="modal__body">
+        <p class="fs-13 text-3" style="margin-bottom:10px">选择一个本机已登记的 Obsidian 仓库，或手动粘贴仓库文件夹的绝对路径。</p>
+        <div class="vault-list" id="vaultList">
+          <div class="nl-empty">检测中…</div>
+        </div>
+        <div class="vault-manual">
+          <input type="text" id="manualVaultPath" placeholder="手动输入仓库路径，如 D:\\我的笔记">
+          <button class="btn btn--primary" id="manualConnectBtn" type="button">连接</button>
+        </div>
+        <p class="fs-13 text-3 mt-8" style="line-height:1.7">提示：浏览器出于安全无法直接读取本机文件夹路径，所以这里由本机后端列出 Obsidian 登记过的仓库；手动路径需是后端所在电脑上的真实目录。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>Auth.requireAuth();</script>
+  <script src="js/app.js"></script>
+  <script src="js/notes.js" defer></script>
+</body>
+</html>

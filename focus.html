@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>专注计时 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .focus-wrap { display:grid; grid-template-columns: 1.4fr 1fr; gap:18px; }
+    .ring-box { position:relative; width:300px; height:300px; margin:6px auto 20px; }
+    .ring-box svg { transform: rotate(-90deg); }
+    .ring-bg { fill:none; stroke:var(--color-border-2); stroke-width:16; }
+    .ring-fg { fill:none; stroke:url(#grad); stroke-width:16; stroke-linecap:round; transition: stroke-dashoffset .4s linear; }
+    .ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .ring-center .time { font-size:54px; font-weight:800; letter-spacing:-1px; font-variant-numeric: tabular-nums; }
+    .ring-center .st { color:var(--text-3); font-size:13px; margin-top:4px; }
+    .presets { display:flex; gap:10px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
+    .preset { padding:8px 18px; border-radius:30px; border:1px solid var(--color-border); background:#fff; font-weight:600; color:var(--text-2); transition:all .15s; }
+    .preset:hover { border-color:var(--brand); color:var(--brand); }
+    .preset.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .focus-controls { display:flex; gap:12px; justify-content:center; }
+    .focus-controls .btn { min-width:130px; justify-content:center; }
+    .msg { text-align:center; margin-top:16px; min-height:22px; font-weight:600; color:var(--text-3); }
+    .msg[data-tone="warning"] { color:#b8770b; }
+    .msg[data-tone="success"] { color:var(--green); }
+    .big-btn { padding:12px 24px; font-size:15px; }
+    @media (max-width:900px){ .focus-wrap{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body data-page="focus" data-title="专注计时">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+
+        <div class="breadcrumb"><a href="index.html">仪表盘</a> / <span>专注计时</span></div>
+        <div class="page-head reveal">
+          <div>
+            <h1>🍅 专注计时</h1>
+            <p>用番茄工作法，为当前任务设定一段不被打扰的专注时间。</p>
+          </div>
+        </div>
+
+        <div class="focus-wrap">
+          <!-- 计时主卡 -->
+          <div class="card reveal">
+            <div class="card__body" style="padding:28px">
+              <div class="presets">
+                <button class="preset active" data-min="25">番茄 · 25 分钟</button>
+                <button class="preset" data-min="45">深度 · 45 分钟</button>
+                <button class="preset" data-min="15">小憩 · 15 分钟</button>
+                <button class="preset" data-min="5">休息 · 5 分钟</button>
+              </div>
+
+              <div class="ring-box">
+                <svg width="300" height="300" viewBox="0 0 300 300">
+                  <defs>
+                    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#6366f1"/>
+                      <stop offset="100%" stop-color="#a855f7"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-bg" cx="150" cy="150" r="130"/>
+                  <circle class="ring-fg" id="ringProgress" cx="150" cy="150" r="130"
+                          stroke-dasharray="816.8" stroke-dashoffset="0"/>
+                </svg>
+                <div class="ring-center">
+                  <div class="time" id="focusTimer">25:00</div>
+                  <div class="st" id="focusStatus">状态：未开始</div>
+                </div>
+              </div>
+
+              <p style="text-align:center;color:var(--text-2);margin-bottom:20px">
+                当前任务：<strong id="focusCurrent" style="color:var(--text-1)">等待开始</strong>
+              </p>
+
+              <div class="focus-controls">
+                <button class="btn btn--primary big-btn" id="btnStart">开始专注</button>
+                <button class="btn big-btn" id="btnPause" style="display:none">暂停</button>
+                <button class="btn big-btn" id="btnReset">重置</button>
+              </div>
+              <p class="msg" id="focusMessage"></p>
+            </div>
+          </div>
+
+          <!-- 右侧设置与统计 -->
+          <div class="grid" style="gap:18px">
+            <div class="card reveal">
+              <div class="card__head"><h3>专注设置</h3></div>
+              <div class="card__body">
+                <div class="field">
+                  <label for="focusTask">专注任务</label>
+                  <input type="text" id="focusTask" placeholder="例如：完成数据图表组件文档" autocomplete="off">
+                  <div class="hint">建议每次只专注一件事。</div>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label for="focusDuration">时长（分钟）</label>
+                  <input type="number" id="focusDuration" min="1" step="1" value="25">
+                </div>
+              </div>
+            </div>
+
+            <div class="card reveal">
+              <div class="card__head"><h3>今日专注</h3></div>
+              <div class="card__body">
+                <div class="grid grid-2" style="gap:14px;text-align:center">
+                  <div style="padding:14px;background:var(--brand-soft);border-radius:12px">
+                    <div style="font-size:30px;font-weight:800;color:var(--brand)" id="sessionCount">0</div>
+                    <div class="text-2 fs-13">完成番茄数</div>
+                  </div>
+                  <div style="padding:14px;background:var(--green-soft);border-radius:12px">
+                    <div style="font-size:30px;font-weight:800;color:var(--green)" id="minuteCount">0</div>
+                    <div class="text-2 fs-13">专注分钟</div>
+                  </div>
+                </div>
+                <div class="alert info mt-16" style="margin-bottom:0">
+                  <span>💡</span>
+                  <span style="font-size:13px">每完成 4 个番茄钟，建议休息 15–30 分钟，保持长久效率。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 专注计时模块 ｜ <a href="profile.html">联系作者</a></footer>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+  <script src="js/focus.js"></script>
+</body>
+</html>

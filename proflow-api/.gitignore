@@ -1,0 +1,4 @@
+# 本地数据库文件不入库
+data/
+# GitHub 个人访问令牌（PAT）不入库
+github.config.json

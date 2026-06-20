@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>资料中心 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 添加资源栏 */
+    .res-add input, .res-add select { padding:10px 13px; border:1px solid var(--color-border);
+      border-radius:10px; font-size:14px; background:var(--color-surface); color:var(--text-1); }
+    .res-add input:focus, .res-add select:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-soft); }
+    /* 资源卡片 */
+    .res-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+    .res-card { display:flex; flex-direction:column; gap:10px; padding:18px; position:relative;
+      transition:transform .15s, box-shadow .15s; border-top:3px solid var(--brand); }
+    .res-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+    .res-card.k-tencent_doc { border-top-color:#0ea5e9; }
+    .res-card.k-ima { border-top-color:#8b5cf6; }
+    .res-card.k-local { border-top-color:#f59e0b; }
+    .res-card.k-link { border-top-color:#14b8a6; }
+    .res-card .rc-top { display:flex; align-items:center; gap:10px; }
+    .res-card .rc-ic { width:40px; height:40px; border-radius:11px; display:flex; align-items:center;
+      justify-content:center; font-size:20px; flex-shrink:0; }
+    .k-tencent_doc .rc-ic { background:rgba(14,165,233,.12); }
+    .k-ima .rc-ic { background:rgba(139,92,246,.12); }
+    .k-local .rc-ic { background:rgba(245,158,11,.12); }
+    .k-link .rc-ic { background:rgba(20,184,166,.12); }
+    .res-card h3 { font-size:15px; line-height:1.4; word-break:break-all; }
+    .res-card .rc-kind { font-size:11px; color:var(--text-3); }
+    .res-card .rc-url { font-size:12px; color:var(--text-3); word-break:break-all;
+      background:var(--color-bg); padding:6px 9px; border-radius:7px; max-height:48px; overflow:hidden; }
+    .res-card .rc-meta { font-size:12px; color:var(--text-3); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .res-card .rc-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; }
+    .res-del { position:absolute; top:12px; right:12px; border:none; background:none; color:var(--text-3);
+      font-size:20px; line-height:1; cursor:pointer; width:26px; height:26px; border-radius:7px; opacity:0; transition:all .15s; }
+    .res-card:hover .res-del { opacity:1; }
+    .res-del:hover { background:var(--red-soft); color:var(--red); }
+    .res-empty { text-align:center; color:var(--text-3); padding:50px 20px; }
+    /* 筛选条 */
+    .res-filter { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+    .res-chips { display:inline-flex; gap:6px; flex-wrap:wrap; }
+    .res-chip { padding:6px 14px; border-radius:20px; font-size:13px; cursor:pointer; border:1px solid var(--color-border);
+      background:var(--color-surface); color:var(--text-2); transition:all .12s; }
+    .res-chip:hover { border-color:var(--brand); }
+    .res-chip.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .res-filter select, .res-filter input { padding:8px 12px; border:1px solid var(--color-border); border-radius:9px;
+      font-size:13px; background:var(--color-surface); color:var(--text-1); }
+    .res-filter select:focus, .res-filter input:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-soft); }
+    .res-group-title { font-size:13px; font-weight:700; color:var(--text-2); margin:22px 4px 12px; display:flex; align-items:center; gap:8px; }
+    .res-group-title .cnt { color:var(--text-3); font-weight:400; font-size:12px; }
+    .res-card.flash { animation:resflash 1.6s ease; }
+    @keyframes resflash { 0%,100%{ box-shadow:var(--shadow-md) } 30%{ box-shadow:0 0 0 3px var(--brand) } }
+    /* 预览模态 iframe */
+    #previewModal .modal { width:min(1100px,92vw); }
+    #previewFrame { width:100%; height:70vh; border:1px solid var(--color-border); border-radius:10px; background:#fff; }
+    .preview-hint { font-size:12px; color:var(--text-3); margin-top:8px; }
+  </style>
+</head>
+<body data-page="files" data-title="资料中心">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal">
+          <div>
+            <h1>资料中心</h1>
+            <p>统一收录腾讯文档、IMA 知识库、本地文件与链接，一处直达。</p>
+          </div>
+          <div class="flex gap-8">
+            <button class="btn" id="openImaBtn" title="拉起本机 IMA 桌面应用">🧠 打开 IMA</button>
+            <button class="btn btn--primary" onclick="document.getElementById('resUrl').focus()">＋ 添加资源</button>
+          </div>
+        </div>
+
+        <!-- 分类统计 -->
+        <div class="grid grid-4 mb-24">
+          <div class="card stat-card reveal"><div class="top"><div class="ic" style="background:rgba(14,165,233,.12);color:#0ea5e9">📄</div></div><div class="num" id="cntTencent">0</div><div class="lbl">腾讯文档</div></div>
+          <div class="card stat-card reveal"><div class="top"><div class="ic" style="background:rgba(139,92,246,.12);color:#8b5cf6">🧠</div></div><div class="num" id="cntIma">0</div><div class="lbl">IMA 知识库</div></div>
+          <div class="card stat-card reveal"><div class="top"><div class="ic" style="background:rgba(245,158,11,.12);color:#f59e0b">📁</div></div><div class="num" id="cntLocal">0</div><div class="lbl">本地文件</div></div>
+          <div class="card stat-card reveal"><div class="top"><div class="ic" style="background:rgba(20,184,166,.12);color:#14b8a6">🔗</div></div><div class="num" id="cntLink">0</div><div class="lbl">链接</div></div>
+        </div>
+
+        <!-- 添加资源 -->
+        <form id="addResForm" class="card reveal res-add mb-16"><div class="card__body" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input id="resUrl" type="text" placeholder="粘贴链接 / 本地路径（如 docs.qq.com/… 或 D:\资料\x.pdf）" style="flex:2;min-width:240px">
+          <input id="resTitle" type="text" placeholder="标题（可留空，自动用链接）" style="flex:1;min-width:140px">
+          <input id="resProject" type="text" placeholder="所属项目（可选）" style="flex:1;min-width:120px">
+          <select id="resKind" title="类型">
+            <option value="">自动识别</option>
+            <option value="tencent_doc">腾讯文档</option>
+            <option value="ima">IMA 知识库</option>
+            <option value="local">本地文件</option>
+            <option value="link">普通链接</option>
+          </select>
+          <button type="submit" class="btn btn--primary">＋ 收录</button>
+        </div></form>
+
+        <!-- 筛选条 -->
+        <div class="res-filter reveal">
+          <div class="res-chips" id="kindChips">
+            <span class="res-chip active" data-kind="">全部</span>
+            <span class="res-chip" data-kind="tencent_doc">📄 腾讯文档</span>
+            <span class="res-chip" data-kind="ima">🧠 IMA</span>
+            <span class="res-chip" data-kind="local">📁 本地</span>
+            <span class="res-chip" data-kind="link">🔗 链接</span>
+          </div>
+          <select id="projectFilter" title="按项目筛选"><option value="">全部项目</option></select>
+          <input type="text" id="resSearch" placeholder="🔍 搜索标题 / 链接" style="flex:1;min-width:160px">
+          <label style="font-size:13px;color:var(--text-2);display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+            <input type="checkbox" id="groupToggle" checked> 按项目分组
+          </label>
+        </div>
+
+        <!-- 资源卡片网格 -->
+        <div id="resGrid">
+          <div class="card res-empty">正在加载资料…</div>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品</footer>
+    </div>
+  </div>
+
+  <!-- 腾讯文档内嵌预览 -->
+  <div class="modal-mask" id="previewModal">
+    <div class="modal">
+      <div class="modal__head">
+        <h3 id="previewTitle">预览</h3>
+        <button class="icon-btn" onclick="closeModal('previewModal')">✕</button>
+      </div>
+      <div class="modal__body">
+        <iframe id="previewFrame" referrerpolicy="no-referrer"></iframe>
+        <p class="preview-hint">若内容空白，多半是该文档设置了禁止内嵌——请点卡片上的「在浏览器打开」。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>Auth.requireAuth();</script>
+  <script src="js/app.js"></script>
+  <script src="js/files.js" defer></script>
+</body>
+</html>

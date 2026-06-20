@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+
+# 密钥 / 环境变量
+.env
+.env.local
+.env.*.local
+
+# 本地数据库（本地开发用的 file: libSQL 库，不进仓库）
+data/*.db
+data/*.db-*
+proflow-api/data/*.db
+proflow-api/data/*.db-*
+
+# 本地配置（含 GitHub PAT / Obsidian 仓库路径，绝不上传）
+proflow-api/github.config.json
+proflow-api/vault.config.json
+
+# Vercel
+.vercel/
+
+# 系统
+.DS_Store
+Thumbs.db

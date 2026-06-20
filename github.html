@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub 仓库管理 · ProFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .gh-octo{width:20px;height:20px;vertical-align:-4px}
+    .gh-status{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .gh-status img{width:46px;height:46px;border-radius:50%}
+    .gh-repo{padding:16px;display:flex;flex-direction:column;gap:8px}
+    .gh-repo .name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+    .gh-repo .desc{color:var(--text-2);font-size:13px;min-height:18px}
+    .gh-repo .meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--text-3);font-size:12px;margin-top:2px}
+    .gh-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+    .gh-bindrow{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:16px;border-bottom:1px solid var(--border)}
+    .gh-bindrow:last-child{border-bottom:0}
+    .gh-summary{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--text-2);margin-top:8px}
+    .gh-summary b{color:var(--text-1)}
+    .gh-chip{background:var(--bg-2,#f1f2f6);border-radius:8px;padding:3px 10px;font-size:12px}
+    .gh-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+    .gh-empty{text-align:center;color:var(--text-2);padding:30px}
+  </style>
+</head>
+<body data-page="github" data-title="GitHub 仓库管理">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal">
+          <div>
+            <h1>GitHub 仓库管理</h1>
+            <p>用个人访问令牌（PAT）连接 GitHub，把团队项目和仓库的 PR / Issue / 里程碑打通。</p>
+          </div>
+          <button class="btn" id="ghRefresh">⟳ 刷新数据</button>
+        </div>
+
+        <!-- 连接状态 / 令牌配置 -->
+        <div class="card reveal" id="ghStatusCard">
+          <div class="card__head"><h3>① 连接 GitHub</h3></div>
+          <div class="card__body" id="ghStatusBody">
+            <p class="text-3 fs-13">正在检查连接状态…</p>
+          </div>
+        </div>
+
+        <!-- 我有权限的仓库 -->
+        <div class="card reveal mt-16" id="ghReposCard" style="display:none">
+          <div class="card__head"><h3>② 我的仓库 <span class="text-3 fs-13" id="ghReposCount"></span></h3></div>
+          <div class="card__body">
+            <div class="grid grid-3" id="ghRepos"></div>
+          </div>
+        </div>
+
+        <!-- 已绑定到项目的仓库 -->
+        <div class="card reveal mt-16" id="ghBindsCard">
+          <div class="card__head"><h3>③ 项目 ↔ 仓库绑定</h3></div>
+          <div class="card__body" id="ghBinds" style="padding:0">
+            <div class="gh-empty">还没有绑定任何仓库。在上方仓库卡片点「绑定到项目」即可。</div>
+          </div>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ GitHub 联动模块（PAT + 轮询）</footer>
+    </div>
+  </div>
+
+  <!-- 绑定项目的模态框 -->
+  <div class="modal-mask" id="ghBindModal">
+    <div class="modal">
+      <div class="modal__head">
+        <h3>绑定仓库到项目</h3>
+        <button class="icon-btn" onclick="closeModal('ghBindModal')">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="field"><label>仓库</label><input type="text" id="ghBindRepo" readonly></div>
+        <div class="field"><label>绑定到项目</label>
+          <select id="ghBindProject"></select>
+        </div>
+        <p class="text-3 fs-13">绑定后，「我的项目」页对应卡片会显示该仓库的待评审 PR、Issue 数与最近提交。</p>
+      </div>
+      <div class="modal__foot">
+        <button class="btn" onclick="closeModal('ghBindModal')">取消</button>
+        <button class="btn btn--primary" id="ghBindConfirm">确认绑定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/github.js"></script>
+</body>
+</html>

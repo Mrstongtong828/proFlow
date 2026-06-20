@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 170" width="260" height="170" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect width="260" height="170" rx="12" fill="#ffffff" stroke="#e8eaee"/>
+  <text x="16" y="26" font-size="12" font-weight="700" fill="#1a1d29">看板视图</text>
+  <g>
+    <rect x="14" y="40" width="72" height="116" rx="8" fill="#f6f7f9"/>
+    <rect x="22" y="48" width="34" height="7" rx="3" fill="#9aa3b2"/>
+    <rect x="22" y="64" width="56" height="26" rx="6" fill="#fff" stroke="#e8eaee"/>
+    <rect x="22" y="96" width="56" height="26" rx="6" fill="#fff" stroke="#e8eaee"/>
+    <rect x="28" y="70" width="30" height="6" rx="3" fill="#6366f1"/>
+  </g>
+  <g>
+    <rect x="94" y="40" width="72" height="116" rx="8" fill="#f6f7f9"/>
+    <rect x="102" y="48" width="34" height="7" rx="3" fill="#9aa3b2"/>
+    <rect x="102" y="64" width="56" height="26" rx="6" fill="#fff" stroke="#e8eaee"/>
+    <rect x="108" y="70" width="30" height="6" rx="3" fill="#f59e0b"/>
+  </g>
+  <g>
+    <rect x="174" y="40" width="72" height="116" rx="8" fill="#f6f7f9"/>
+    <rect x="182" y="48" width="34" height="7" rx="3" fill="#9aa3b2"/>
+    <rect x="182" y="64" width="56" height="26" rx="6" fill="#fff" stroke="#e8eaee"/>
+    <rect x="182" y="96" width="56" height="26" rx="6" fill="#fff" stroke="#e8eaee"/>
+    <rect x="188" y="70" width="30" height="6" rx="3" fill="#10b981"/>
+  </g>
+</svg>

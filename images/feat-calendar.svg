@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 170" width="260" height="170" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect width="260" height="170" rx="12" fill="#ffffff" stroke="#e8eaee"/>
+  <text x="16" y="26" font-size="12" font-weight="700" fill="#1a1d29">日历日程</text>
+  <g fill="#f6f7f9">
+    <rect x="14" y="40" width="32" height="26" rx="5"/><rect x="50" y="40" width="32" height="26" rx="5"/><rect x="86" y="40" width="32" height="26" rx="5"/><rect x="122" y="40" width="32" height="26" rx="5"/><rect x="158" y="40" width="32" height="26" rx="5"/><rect x="194" y="40" width="32" height="26" rx="5"/>
+    <rect x="14" y="70" width="32" height="26" rx="5"/><rect x="50" y="70" width="32" height="26" rx="5"/><rect x="86" y="70" width="32" height="26" rx="5"/><rect x="158" y="70" width="32" height="26" rx="5"/><rect x="194" y="70" width="32" height="26" rx="5"/>
+    <rect x="14" y="100" width="32" height="26" rx="5"/><rect x="50" y="100" width="32" height="26" rx="5"/><rect x="122" y="100" width="32" height="26" rx="5"/><rect x="158" y="100" width="32" height="26" rx="5"/><rect x="194" y="100" width="32" height="26" rx="5"/>
+    <rect x="14" y="130" width="32" height="26" rx="5"/><rect x="50" y="130" width="32" height="26" rx="5"/><rect x="86" y="130" width="32" height="26" rx="5"/><rect x="122" y="130" width="32" height="26" rx="5"/>
+  </g>
+  <rect x="122" y="70" width="32" height="26" rx="5" fill="#6366f1"/>
+  <rect x="86" y="100" width="32" height="26" rx="5" fill="#eef0ff"/>
+  <rect x="158" y="130" width="32" height="26" rx="5" fill="#e6f7f1"/>
+</svg>

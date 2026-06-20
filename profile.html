@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人信息 · ProFlow 个人项目管理中心</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .profile-hero { background:linear-gradient(120deg,#6366f1,#8b5cf6); border-radius:var(--radius) var(--radius) 0 0; height:130px; position:relative; }
+    .profile-hero .avatar { width:96px; height:96px; font-size:38px; border:5px solid #fff; position:absolute; left:32px; bottom:-48px; }
+    .info-row { display:grid; grid-template-columns:120px 1fr; padding:14px 0; border-bottom:1px solid var(--color-border-2); }
+    .info-row .k { color:var(--text-3); font-weight:600; }
+    .info-row .v { font-weight:600; }
+    .info-row .v a { color:var(--brand); text-decoration:none; }
+    .info-row .v a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body data-page="profile" data-title="个人信息">
+  <div class="layout">
+    <div id="app" class="main">
+      <main class="content">
+        <div class="page-head reveal" style="margin-bottom:14px">
+          <div><h1>个人信息</h1><p>本页为课程要求的个人信息页，含联系方式。</p></div>
+        </div>
+
+        <div class="card reveal" style="overflow:hidden;margin-bottom:18px">
+          <div class="profile-hero"><div class="avatar">吴</div></div>
+          <div class="card__body" style="padding-top:60px">
+            <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:12px">
+              <div>
+                <h2 style="font-size:22px">吴彤彤</h2>
+                <p class="text-2">广州航海学院 · 人工智能学院 · 物联网专业 ｜ 物联网开发学习者</p>
+              </div>
+              <a class="btn btn--primary" href="mailto:2974289698@qq.com">发送邮件</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns:1.3fr 1fr;gap:18px;align-items:start">
+          <!-- 联系方式 -->
+          <div class="card reveal">
+            <div class="card__head"><h3>📇 联系方式</h3></div>
+            <div class="card__body" style="padding:8px 22px">
+              <div class="info-row"><span class="k">姓　名</span><span class="v">吴彤彤</span></div>
+              <div class="info-row"><span class="k">手机号码</span><span class="v"><a href="tel:18502024409">185-0202-4409</a></span></div>
+              <div class="info-row"><span class="k">电子邮箱</span><span class="v"><a href="mailto:2974289698@qq.com">2974289698@qq.com</a></span></div>
+              <div class="info-row"><span class="k">微　信</span><span class="v">tongtong_200710</span></div>
+              <div class="info-row"><span class="k">QQ</span><span class="v">2974289698</span></div>
+              <div class="info-row"><span class="k">学校 / 学院</span><span class="v">广州航海学院 · 人工智能学院</span></div>
+              <div class="info-row"><span class="k">专　业</span><span class="v">物联网</span></div>
+              <div class="info-row" style="border-bottom:none"><span class="k">所在城市</span><span class="v">广州市</span></div>
+            </div>
+          </div>
+
+          <!-- 个人简介 + 技能 -->
+          <div class="grid" style="gap:18px">
+            <div class="card reveal">
+              <div class="card__head"><h3>关于我</h3></div>
+              <div class="card__body">
+                <p class="text-2">广州航海学院人工智能学院物联网专业学生，热爱编程与设计，喜欢用工具把生活和学习安排得井井有条。ProFlow 是我用本学期所学的 <b>DIV+CSS</b> 与 <b>JavaScript</b> 知识独立完成的《网页设计》课程作品。</p>
+              </div>
+            </div>
+            <div class="card reveal">
+              <div class="card__head"><h3>技能标签</h3></div>
+              <div class="card__body" style="display:flex;flex-wrap:wrap;gap:8px">
+                <span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript</span>
+                <span class="tag">响应式设计</span><span class="tag">物联网</span><span class="tag">Git</span><span class="tag">项目管理</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card reveal mt-24">
+          <div class="card__head"><h3>给我留言</h3></div>
+          <div class="card__body">
+            <form onsubmit="event.preventDefault(); toast('留言已提交（演示）'); this.reset();">
+              <div class="grid grid-2">
+                <div class="field"><label>你的称呼</label><input type="text" required placeholder="请输入称呼"></div>
+                <div class="field"><label>联系邮箱</label><input type="email" required placeholder="name@example.com"></div>
+              </div>
+              <div class="field"><label>留言内容</label><textarea rows="4" required placeholder="想说点什么…"></textarea></div>
+              <button class="btn btn--primary" type="submit">提交留言</button>
+            </form>
+          </div>
+        </div>
+      </main>
+      <footer class="foot">© 2026 ProFlow · 个人项目管理中心 ｜ 《网页设计》课程作业作品 · 作者：吴彤彤</footer>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+</body>
+</html>

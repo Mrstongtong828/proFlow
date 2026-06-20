@@ -1,0 +1,15 @@
+{
+  "name": "proflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ProFlow 团队项目管理中心 —— Vercel + Turso 云端部署",
+  "scripts": {
+    "init-db": "node scripts/init-db.mjs"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
